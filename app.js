@@ -22,7 +22,10 @@ function leggi(input) {
 
 // legge i campi visibili e segna quelli non validi; null se qualcosa non va
 function dati() {
-  const p = { tipo: form.tipo.value, unitaSale: form.unitaSale.value };
+  const p = {
+    tipo: form.tipo.value, unitaSale: form.unitaSale.value,
+    unitaOlio: form.unitaOlio.value, unitaZucchero: form.unitaZucchero.value,
+  };
   let validi = true;
   for (const input of form.querySelectorAll('input')) {
     if (input.closest('[hidden]')) continue;
@@ -31,6 +34,12 @@ function dati() {
     input.setAttribute('aria-invalid', !ok);
     p[input.name] = v;
     validi &&= ok;
+  }
+  // i grammi fissi devono lasciare posto alla farina
+  if (validi && grammiFissi(p) >= p.peso * p.panetti) {
+    if (p.unitaOlio === 'g' && p.olio > 0) form.olio.setAttribute('aria-invalid', true);
+    if (p.unitaZucchero === 'g' && p.zucchero > 0) form.zucchero.setAttribute('aria-invalid', true);
+    return null;
   }
   return validi ? p : null;
 }
@@ -57,8 +66,8 @@ function ingredienti(p, r) {
   }
   const unita = p.unitaSale === 'gl' ? 'g/L' : '%';
   lista.push(['sale', t.sale, r.sale, 1, `${p.sale.toLocaleString(t.locale)} ${unita}`]);
-  if (r.olio > 0) lista.push(['olio', t.olio, r.olio, 0, `${g(p.olio, 1)}%`]);
-  if (r.zucchero > 0) lista.push(['zucchero', t.zucchero, r.zucchero, 0, `${g(p.zucchero, 1)}%`]);
+  if (r.olio > 0) lista.push(['olio', t.olio, r.olio, 0, `${g(r.olio / r.farina * 100, 1)}%`]);
+  if (r.zucchero > 0) lista.push(['zucchero', t.zucchero, r.zucchero, 0, `${g(r.zucchero / r.farina * 100, 1)}%`]);
   return lista;
 }
 
@@ -105,6 +114,19 @@ form.unitaSale.addEventListener('change', () => {
   form.sale.value = nuovo.toLocaleString(t.locale, { maximumFractionDigits: 2, useGrouping: false });
   aggiorna();
 });
+
+// lo stesso per olio e zucchero: si ricalcola l'impasto con l'unità di prima
+for (const [nome, unita] of [['olio', 'unitaOlio'], ['zucchero', 'unitaZucchero']]) {
+  form[unita].addEventListener('change', () => {
+    const p = dati();
+    if (!p) return;
+    const inGrammi = p[unita] === 'g';
+    const r = calcola({ ...p, [unita]: inGrammi ? 'pct' : 'g' });
+    const nuovo = inGrammi ? r[nome] : r[nome] / r.farina * 100;
+    form[nome].value = nuovo.toLocaleString(t.locale, { maximumFractionDigits: 2, useGrouping: false });
+    aggiorna();
+  });
+}
 
 form.addEventListener('input', aggiorna);
 avviaPagina(aggiorna);

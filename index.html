@@ -62,8 +62,24 @@
           </select>
         </span>
       </label>
-      <label><span data-t="olio">Olio / grassi</span> <span><input name="olio" value="0" inputmode="decimal" data-check="nonNegativo"> %</span></label>
-      <label><span data-t="zucchero">Zucchero</span> <span><input name="zucchero" value="0" inputmode="decimal" data-check="nonNegativo"> %</span></label>
+      <label><span data-t="olio">Olio / grassi</span>
+        <span>
+          <input name="olio" value="0" inputmode="decimal" data-check="nonNegativo">
+          <select name="unitaOlio" data-t-aria="unitaOlio" aria-label="Unità di olio e grassi">
+            <option value="pct" data-t="pctFarina">% farina</option>
+            <option value="g" data-t="gTotali">g totali</option>
+          </select>
+        </span>
+      </label>
+      <label><span data-t="zucchero">Zucchero</span>
+        <span>
+          <input name="zucchero" value="0" inputmode="decimal" data-check="nonNegativo">
+          <select name="unitaZucchero" data-t-aria="unitaZucchero" aria-label="Unità dello zucchero">
+            <option value="pct" data-t="pctFarina">% farina</option>
+            <option value="g" data-t="gTotali">g totali</option>
+          </select>
+        </span>
+      </label>
     </fieldset>
 
     <fieldset>

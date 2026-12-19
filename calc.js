@@ -45,15 +45,21 @@ function oreA22(ore, temp) {
   return ore * velocita(temp) / velocita(TEMPERATURA_RIFERIMENTO);
 }
 
-// p: peso, panetti, idratazione, sale, unitaSale ('gl' | 'pct'), olio, zucchero,
+// grammi di olio e zucchero che non dipendono dalla farina
+function grammiFissi(p) {
+  return (p.unitaOlio === 'g' ? p.olio : 0) + (p.unitaZucchero === 'g' ? p.zucchero : 0);
+}
+
+// p: peso, panetti, idratazione, sale, unitaSale ('gl' | 'pct'),
+//    olio, unitaOlio, zucchero, unitaZucchero ('pct' sulla farina | 'g' in tutto l'impasto),
 //    ore, temp, tipo ('fresco' | 'secco' | 'madre'), percentualeMadre, idratazioneMadre
 function calcola(p) {
   const totale = p.peso * p.panetti;
   const idr = p.idratazione / 100;
   // 1 litro di acqua = 1000 g, quindi in g/L il sale è acqua * sale / 1000
   const sale = p.unitaSale === 'gl' ? idr * p.sale / 1000 : p.sale / 100;
-  const olio = p.olio / 100;
-  const zucchero = p.zucchero / 100;
+  const olio = p.unitaOlio === 'g' ? 0 : p.olio / 100;
+  const zucchero = p.unitaZucchero === 'g' ? 0 : p.zucchero / 100;
   const ore = oreA22(p.ore, p.temp);
 
   // % di lievito sulla farina; il madre è già farina e acqua, quindi non si somma a parte
@@ -64,13 +70,14 @@ function calcola(p) {
   }
 
   // impasto = farina + acqua + sale + olio + zucchero + lievito, tutti in proporzione alla farina
-  const farina = totale / (1 + idr + sale + olio + zucchero + pct / 100);
+  // tranne olio e zucchero dati in grammi, che si tolgono prima dal totale
+  const farina = (totale - grammiFissi(p)) / (1 + idr + sale + olio + zucchero + pct / 100);
   const r = {
     totale, farina, ore, pct,
     acqua: farina * idr,
     sale: farina * sale,
-    olio: farina * olio,
-    zucchero: farina * zucchero,
+    olio: p.unitaOlio === 'g' ? p.olio : farina * olio,
+    zucchero: p.unitaZucchero === 'g' ? p.zucchero : farina * zucchero,
     lievito: farina * pct / 100,
     madre: null,
   };
